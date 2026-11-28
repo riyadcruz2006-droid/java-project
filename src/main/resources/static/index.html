@@ -1,0 +1,561 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MediSafe | Medicine Checker</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            font-family: "Segoe UI", sans-serif;
+            background: linear-gradient(135deg, #e0f2fe, #f0fdf4, #fce7f3);
+            min-height: 100vh;
+            color: #243047;
+        }
+
+        header {
+            max-width: 760px;
+            margin: 0 auto;
+            padding: 22px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            font-size: 27px;
+            font-weight: 800;
+            color: #0d9488;
+        }
+
+        .logo span { color: #2563eb; }
+
+        .access {
+            background: white;
+            padding: 9px 18px;
+            border-radius: 30px;
+            color: #059669;
+            font-size: 13px;
+            font-weight: bold;
+        }
+
+        main {
+            max-width: 760px;
+            margin: 24px auto 35px;
+            padding: 20px;
+        }
+
+        .hero { text-align: center; margin-bottom: 35px; }
+
+        .hero h1 {
+            font-size: clamp(30px, 5vw, 45px);
+            color: #173b62;
+            margin-bottom: 12px;
+        }
+
+        .hero h1 span { color: #0d9488; }
+
+        .hero p { color: #64748b; line-height: 1.7; }
+
+        .card {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 25px;
+            padding: 40px;
+            box-shadow: 0 15px 45px rgba(40, 70, 100, 0.12);
+        }
+
+        .card h2 { margin-bottom: 8px; color: #1e3a5f; }
+
+        .subtitle { color: #94a3b8; margin-bottom: 28px; }
+
+        .inputs {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 24px;
+        }
+
+        label {
+            display: block;
+            font-weight: 650;
+            margin-bottom: 10px;
+        }
+
+        input {
+            width: 100%;
+            padding: 16px;
+            border: 2px solid #e2e8f0;
+            border-radius: 13px;
+            font-size: 16px;
+            outline: none;
+            transition: 0.2s;
+        }
+
+        input:focus {
+            border-color: #0d9488;
+            box-shadow: 0 0 0 3px #ccfbf1;
+        }
+
+        .medicine-icon {
+            font-size: 28px;
+            margin-bottom: 12px;
+        }
+
+        button {
+            width: 100%;
+            padding: 17px;
+            margin-top: 28px;
+            background: linear-gradient(100deg, #0d9488, #2563eb);
+            color: white;
+            border: none;
+            border-radius: 13px;
+            font-size: 17px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        button:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px #0d948844;
+        }
+
+        button:disabled {
+            opacity: 0.65;
+            cursor: wait;
+        }
+
+        #result {
+            display: none;
+            margin-top: 25px;
+            padding: 23px;
+            border-radius: 17px;
+            line-height: 1.8;
+        }
+
+        .risk {
+            font-size: 22px;
+            font-weight: 800;
+            margin-bottom: 12px;
+        }
+
+        .green { background: #dcfce7; color: #166534; }
+        .orange { background: #ffedd5; color: #9a3412; }
+        .red { background: #fee2e2; color: #991b1b; }
+
+        #result ul { padding-left: 22px; }
+
+        .disclaimer {
+            margin-top: 22px;
+            padding: 15px;
+            background: #eff6ff;
+            color: #1e40af;
+            border-radius: 12px;
+            font-size: 13px;
+        }
+
+        .legend {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 10px;
+            margin-top: 25px;
+        }
+
+        .legend div {
+            padding: 17px 8px;
+            border-radius: 13px;
+            text-align: center;
+            font-weight: bold;
+            font-size: 13px;
+        }
+
+        .safe { background: #dcfce7; color: #15803d; }
+        .moderate { background: #ffedd5; color: #c2410c; }
+        .danger { background: #fee2e2; color: #dc2626; }
+
+        #login-screen {
+            position: fixed;
+            inset: 0;
+            z-index: 1000;
+            display: grid;
+            place-items: center;
+            padding: 24px;
+            background:
+                radial-gradient(circle at 12% 18%, rgba(45, 212, 191, 0.22), transparent 28%),
+                radial-gradient(circle at 88% 82%, rgba(96, 165, 250, 0.24), transparent 30%),
+                linear-gradient(135deg, #effcf8, #eef6ff);
+        }
+
+        .login-card {
+            width: min(420px, 100%);
+            padding: 42px;
+            border: 1px solid rgba(255, 255, 255, 0.9);
+            border-radius: 24px;
+            background: rgba(255, 255, 255, 0.94);
+            box-shadow: 0 24px 70px rgba(30, 64, 175, 0.16);
+        }
+
+        .login-brand {
+            margin-bottom: 28px;
+            text-align: center;
+        }
+
+        .login-brand .brand-icon {
+            display: grid;
+            place-items: center;
+            width: 62px;
+            height: 62px;
+            margin: 0 auto 14px;
+            border-radius: 18px;
+            background: linear-gradient(135deg, #14b8a6, #2563eb);
+            color: white;
+            font-size: 31px;
+            box-shadow: 0 12px 25px rgba(37, 99, 235, 0.24);
+        }
+
+        .login-brand h1 {
+            color: #173b62;
+            font-size: 27px;
+        }
+
+        .login-brand p {
+            margin-top: 7px;
+            color: #64748b;
+            font-size: 14px;
+        }
+
+        .login-card label {
+            margin-top: 18px;
+            color: #334155;
+        }
+
+        .password-row {
+            position: relative;
+        }
+
+        .password-row input {
+            padding-right: 52px;
+        }
+
+        .password-toggle {
+            position: absolute;
+            right: 12px;
+            top: 50%;
+            width: auto;
+            margin: 0;
+            padding: 6px;
+            border: 0;
+            background: transparent;
+            color: #64748b;
+            font-size: 18px;
+            box-shadow: none;
+            transform: translateY(-50%);
+        }
+
+        .password-toggle:hover {
+            box-shadow: none;
+            transform: translateY(-50%);
+        }
+
+        .login-options {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 14px;
+            color: #64748b;
+            font-size: 13px;
+        }
+
+        .remember {
+            display: flex;
+            align-items: center;
+            gap: 7px;
+            font-weight: normal;
+            margin: 0;
+        }
+
+        .remember input {
+            width: 15px;
+            height: 15px;
+            margin: 0;
+            accent-color: #0d9488;
+        }
+
+        .login-options a {
+            color: #2563eb;
+            text-decoration: none;
+        }
+
+        #login-error {
+            min-height: 20px;
+            margin-top: 12px;
+            color: #dc2626;
+            text-align: center;
+            font-size: 13px;
+        }
+
+        #login-button {
+            margin-top: 8px;
+        }
+
+        footer {
+            text-align: center;
+            padding: 30px;
+            color: #64748b;
+            font-size: 13px;
+        }
+
+        @media (max-width: 600px) {
+            .inputs { grid-template-columns: 1fr; }
+            .card { padding: 23px; }
+            .legend { grid-template-columns: 1fr; }
+            .login-card { padding: 32px 24px; }
+        }
+    </style>
+</head>
+<body>
+    <div id="login-screen" role="dialog" aria-modal="true" aria-labelledby="login-title">
+        <form class="login-card" id="login-form">
+            <div class="login-brand">
+                <div class="brand-icon" aria-hidden="true">💊</div>
+                <h1 id="login-title">Welcome to MediSafe</h1>
+                <p>Sign in to check medicine interactions</p>
+            </div>
+
+            <label for="email">Email address</label>
+            <input id="email" type="email" autocomplete="email"
+                   placeholder="you@example.com" required>
+
+            <label for="password">Password</label>
+            <div class="password-row">
+                <input id="password" type="password" autocomplete="current-password"
+                       placeholder="Enter your password" minlength="6" required>
+                <button class="password-toggle" id="password-toggle" type="button"
+                        aria-label="Show password">👁</button>
+            </div>
+
+            <div class="login-options">
+                <label class="remember" for="remember">
+                    <input id="remember" type="checkbox">
+                    Remember me
+                </label>
+                <a href="#" id="forgot-password">Forgot password?</a>
+            </div>
+
+            <div id="login-error" role="alert"></div>
+            <button id="login-button" type="submit">Sign in securely</button>
+        </form>
+    </div>
+
+    <header>
+        <div class="logo">💊 Medi<span>Safe</span></div>
+        <div class="access">● Secure User Access</div>
+    </header>
+
+    <main>
+        <section class="hero">
+            <h1>Medicine Safety <span>Checker</span></h1>
+            <p>Your health matters. Check possible medicine interactions<br>
+            and understand the risks before taking medicines together.</p>
+        </section>
+
+        <section class="card">
+            <h2>🔬 Check Medicine Interaction</h2>
+            <p class="subtitle">Enter the names of the two medicines below.</p>
+
+            <div class="inputs">
+                <div>
+                    <div class="medicine-icon">💊</div>
+                    <label for="med1">Medicine 1</label>
+                    <input id="med1" placeholder="e.g. Paracetamol">
+                </div>
+
+                <div>
+                    <div class="medicine-icon">🧪</div>
+                    <label for="med2">Medicine 2</label>
+                    <input id="med2" placeholder="e.g. Ibuprofen">
+                </div>
+            </div>
+
+            <button id="check-button" type="button" onclick="checkMedicines()">
+                🔍 Check Medicine Safety
+            </button>
+
+            <div id="result"></div>
+
+            <div class="disclaimer">
+                ⚠️ Important: A medicine interaction checker cannot guarantee
+                that a combination is safe. Consult a qualified doctor or
+                pharmacist before combining medicines.
+            </div>
+
+            <h3 style="margin-top:28px;text-align:center">
+                Understanding Your Risk Level
+            </h3>
+
+            <div class="legend">
+                <div class="safe">🟢 SAFE / LOW RISK</div>
+                <div class="moderate">🟠 MODERATE RISK</div>
+                <div class="danger">🔴 HIGH RISK</div>
+            </div>
+        </section>
+    </main>
+
+    <footer>
+        © 2026 MediSafe | Medicine Awareness &amp; Safety Platform
+        <br><br>
+        For educational purposes. Not a substitute for medical advice.
+    </footer>
+
+    <script>
+        const loginScreen = document.getElementById("login-screen");
+        const loginForm = document.getElementById("login-form");
+        const loginError = document.getElementById("login-error");
+        const passwordInput = document.getElementById("password");
+        const passwordToggle = document.getElementById("password-toggle");
+
+        if (sessionStorage.getItem("medisafeLoggedIn") === "true") {
+            loginScreen.style.display = "none";
+        }
+
+        loginForm.addEventListener("submit", event => {
+            event.preventDefault();
+            const email = document.getElementById("email").value.trim();
+            const password = passwordInput.value;
+
+            if (!email || password.length < 6) {
+                loginError.textContent =
+                    "Enter a valid email address and a password of at least 6 characters.";
+                return;
+            }
+
+            loginError.textContent = "";
+            if (document.getElementById("remember").checked) {
+                localStorage.setItem("medisafeRememberedEmail", email);
+            } else {
+                localStorage.removeItem("medisafeRememberedEmail");
+            }
+            sessionStorage.setItem("medisafeLoggedIn", "true");
+            loginScreen.style.opacity = "0";
+            loginScreen.style.transition = "opacity 0.25s ease";
+            window.setTimeout(() => {
+                loginScreen.style.display = "none";
+            }, 250);
+        });
+
+        passwordToggle.addEventListener("click", () => {
+            const isHidden = passwordInput.type === "password";
+            passwordInput.type = isHidden ? "text" : "password";
+            passwordToggle.textContent = isHidden ? "🙈" : "👁";
+            passwordToggle.setAttribute(
+                "aria-label",
+                isHidden ? "Hide password" : "Show password"
+            );
+        });
+
+        document.getElementById("forgot-password").addEventListener("click", event => {
+            event.preventDefault();
+            loginError.textContent =
+                "Please contact the site administrator to reset your password.";
+        });
+
+        const rememberedEmail = localStorage.getItem("medisafeRememberedEmail");
+        if (rememberedEmail) {
+            document.getElementById("email").value = rememberedEmail;
+            document.getElementById("remember").checked = true;
+        }
+
+        async function checkMedicines() {
+            const med1 = document.getElementById("med1").value.trim();
+            const med2 = document.getElementById("med2").value.trim();
+            const result = document.getElementById("result");
+            const button = document.getElementById("check-button");
+
+            if (!med1 || !med2) {
+                alert("Please enter both medicine names!");
+                return;
+            }
+
+            if (med1.toLowerCase() === med2.toLowerCase()) {
+                alert("Please enter two different medicines.");
+                return;
+            }
+
+            result.style.display = "block";
+            result.className = "orange";
+            result.innerHTML =
+                '<div class="risk">🔎 Checking your medicines...</div>' +
+                "Please wait while we check the available information.";
+            button.disabled = true;
+
+            try {
+                const response = await fetch("/api/interactions/check", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({
+                        medicine1: med1,
+                        medicine2: med2
+                    })
+                });
+
+                if (!response.ok) throw new Error("Check unavailable");
+
+                const data = await response.json();
+                const colors = {
+                    safe: "green",
+                    moderate: "orange",
+                    dangerous: "red",
+                    unknown: "orange"
+                };
+                const labels = {
+                    safe: "🟢 LOW RISK",
+                    moderate: "🟠 MODERATE RISK",
+                    dangerous: "🔴 HIGH RISK",
+                    unknown: "⚠️ UNABLE TO VERIFY"
+                };
+
+                const risk = colors[data.risk];
+                if (!risk || !labels[data.risk]) {
+                    throw new Error("Unrecognized risk classification");
+                }
+
+                result.className = risk;
+                result.innerHTML =
+                    '<div class="risk">' + labels[data.risk] + "</div>" +
+                    "<p><b>Medicines:</b> " + escapeHTML(med1) + " + " +
+                    escapeHTML(med2) + "</p>" +
+                    "<p><b>Interaction:</b> " +
+                    escapeHTML(data.interaction || "No details provided") + "</p>" +
+                    "<p><b>Possible side effects:</b></p>" +
+                    "<ul>" +
+                    (Array.isArray(data.sideEffects) && data.sideEffects.length
+                        ? data.sideEffects.map(x => "<li>" + escapeHTML(x) + "</li>").join("")
+                        : "<li>No verified information available</li>") +
+                    "</ul>" +
+                    "<p><b>Recommendation:</b> " +
+                    escapeHTML(data.recommendation || "Consult a pharmacist.") +
+                    "</p>";
+            } catch (error) {
+                result.className = "orange";
+                result.innerHTML =
+                    '<div class="risk">⚠️ Unable to Verify Safety</div>' +
+                    "<p>We could not obtain a verified interaction report for these medicines.</p>" +
+                    "<p>Please consult a qualified pharmacist or doctor. " +
+                    "Do not assume the combination is safe.</p>";
+            } finally {
+                button.disabled = false;
+            }
+        }
+
+        function escapeHTML(value) {
+            return String(value).replace(/[&<>"']/g, character => ({
+                "&": "&amp;",
+                "<": "&lt;",
+                ">": "&gt;",
+                '"': "&quot;",
+                "'": "&#39;"
+            })[character]);
+        }
+    </script>
+</body>
+</html>
