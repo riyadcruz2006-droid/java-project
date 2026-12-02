@@ -1,31 +1,37 @@
 package com.javaproject.model;
 
+import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
-import jakarta.persistence.GeneratedValue;
-import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
+import jakarta.persistence.IdClass;
+import jakarta.persistence.Table;
 
 @Entity
+@Table(name = "drug_interaction_table")
+@IdClass(InteractionId.class)
 public class Interaction {
 
     @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Long id;
-
+    @Column(name = "Medicine 1", columnDefinition = "TEXT")
     private String medicine1;
+
+    @Id
+    @Column(name = "Medicine 2", columnDefinition = "TEXT")
     private String medicine2;
-    private String risk;
-    private String interaction;
-    private String recommendation;
+
+    @Column(name = "Combined toxicity level", columnDefinition = "TEXT")
+    private String combinedToxicityLevel;
+
+    @Column(name = "Source warning", columnDefinition = "TEXT")
+    private String sourceWarning;
+
+    @Column(name = "Side effects when combined", columnDefinition = "TEXT")
+    private String sideEffects;
 
     public Interaction() {
     }
 
     // Getters and Setters
-
-    public Long getId() {
-        return id;
-    }
 
     public String getMedicine1() {
         return medicine1;
@@ -43,27 +49,28 @@ public class Interaction {
         this.medicine2 = medicine2;
     }
 
-    public String getRisk() {
-        return risk;
+    public String getCombinedToxicityLevel() {
+        return combinedToxicityLevel;
     }
 
-    public void setRisk(String risk) {
-        this.risk = risk;
+    public void setCombinedToxicityLevel(String combinedToxicityLevel) {
+        this.combinedToxicityLevel = combinedToxicityLevel;
     }
 
-    public String getInteraction() {
-        return interaction;
+    public String getSourceWarning() {
+        return sourceWarning;
     }
 
-    public void setInteraction(String interaction) {
-        this.interaction = interaction;
+    public void setSourceWarning(String sourceWarning) {
+        this.sourceWarning = sourceWarning;
     }
 
-    public String getRecommendation() {
-        return recommendation;
+
+    public String getSideEffects() {
+        return sideEffects;
     }
 
-    public void setRecommendation(String recommendation) {
-        this.recommendation = recommendation;
+    public void setSideEffects(String sideEffects) {
+        this.sideEffects = sideEffects;
     }
 }
